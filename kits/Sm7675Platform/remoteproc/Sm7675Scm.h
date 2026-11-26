@@ -10,4 +10,4 @@ struct Sm7675ScmResult {
 // Sleepable non-atomic SCM call. The shared service serializes callers, handles
 // QCOM_A6 interrupted calls and completes Qualcomm WAITQ before returning.
 Sm7675ScmResult sm7675_scm_call(uint32_t service, uint32_t command, uint32_t arginfo,
-                               uint64_t a, uint64_t b, uint64_t c);
+                               uint64_t a, uint64_t b, uint64_t c, uint64_t d = 0);

@@ -126,6 +126,11 @@ int main() {
     reset();
     add(pas(), 2, UINT64_MAX, 0); CHECK(call().x0 == -EPROTO && gPoisoned);
     reset();
+    // Content-protection uses four direct registers on Cliffs.
+    Frame video = {qcom_scm_fn(0x0c, 8), 4, 0, 0x25800000, 0x01000000, 0x24800000, 0, 0};
+    add(video);
+    CHECK(!sm7675_scm_call(0x0c, 8, 4, video.a, video.b, video.c, video.d).x0);
+    reset();
     // Concurrent ADSP/WPSS callers share one non-atomic serialization lock.
     for (unsigned n = 0; n < 100; ++n) add(pas());
     std::thread a([] {for (unsigned n = 0; n < 50; ++n) assert(!call().x0);});
