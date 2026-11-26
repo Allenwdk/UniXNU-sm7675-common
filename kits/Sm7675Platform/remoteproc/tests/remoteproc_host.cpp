@@ -152,14 +152,23 @@ int main(int argc, char **) {
     CHECK(votes.size() == 7);
     CHECK(!sm7675_remote_vote(Sm7675Remote::Wpss, w, 3));
     CHECK(votes.size() == 7);
-    CHECK(sm7675_remote_vote(Sm7675Remote::Adsp, a, 4) == EINVAL);
+    CHECK(sm7675_remote_vote(Sm7675Remote::Adsp, a, 5) == EINVAL);
     a[1] = a[0];
     CHECK(sm7675_remote_vote(Sm7675Remote::Adsp, a, 2) == EINVAL);
     a[1] = {0x3000c, 5};
+    const Sm7675RpmhVote video[] = {{0x30000, 7}, {0x30010, 2}, {0x30014, 1}, {0x30018, 1}};
+    CHECK(!sm7675_remote_vote(Sm7675Remote::Video, video, 4));
+    CHECK(votes.size() == 11 && votes[7].second == 7);
+    CHECK(!sm7675_remote_vote(Sm7675Remote::Adsp, a, 2));
+    CHECK(votes.size() == 12 && votes[11].first == 0x3000c);
+    CHECK(!sm7675_remote_vote(Sm7675Remote::Video, nullptr, 0));
+    CHECK(votes.size() == 16 && votes[12].second == 6);
+    CHECK(!sm7675_remote_vote(Sm7675Remote::Adsp, nullptr, 0));
+    CHECK(votes.size() == 18 && votes[16].second == 3);
     stallRsc = true;
     CHECK(sm7675_remote_vote(Sm7675Remote::Adsp, a, 2) == ETIMEDOUT);
     stallRsc = false;
     CHECK(sm7675_remote_vote(Sm7675Remote::Adsp, a, 2) == EBUSY);
-    CHECK(votes.size() == 7);
+    CHECK(votes.size() == 18);
     printf("PASS shared IPCC, QMP and RPMh runtime: %u checks\n", checks);
 }

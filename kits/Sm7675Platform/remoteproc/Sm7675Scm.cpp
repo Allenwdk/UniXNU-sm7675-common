@@ -209,10 +209,10 @@ Sm7675ScmResult transact(const Frame &original) {
 } // namespace
 
 Sm7675ScmResult sm7675_scm_call(uint32_t service, uint32_t command, uint32_t arginfo,
-                               uint64_t a, uint64_t b, uint64_t c) {
+                               uint64_t a, uint64_t b, uint64_t c, uint64_t d) {
     if (__atomic_load_n(&gPoisoned, __ATOMIC_ACQUIRE)) return {-EIO, 0, 0, 0};
     if (const int error = ready()) return {error, 0, 0, 0};
-    const Frame original = {qcom_scm_fn(service, command), arginfo, a, b, c, 0, 0, 0};
+    const Frame original = {qcom_scm_fn(service, command), arginfo, a, b, c, d, 0, 0};
     for (unsigned busy = 0; busy < 20; ++busy) {
         lck_mtx_lock(&gCallLock);
         const auto result = __atomic_load_n(&gPoisoned, __ATOMIC_ACQUIRE) ?
