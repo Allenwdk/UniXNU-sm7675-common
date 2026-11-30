@@ -210,9 +210,17 @@ Sm7675ScmResult transact(const Frame &original) {
 
 Sm7675ScmResult sm7675_scm_call(uint32_t service, uint32_t command, uint32_t arginfo,
                                uint64_t a, uint64_t b, uint64_t c, uint64_t d) {
+    return sm7675_scm_call_owned(2, service, command, arginfo, a, b, c, d);
+}
+
+Sm7675ScmResult sm7675_scm_call_owned(uint32_t owner, uint32_t service, uint32_t command,
+                                     uint32_t arginfo, uint64_t a, uint64_t b, uint64_t c, uint64_t d) {
+    if ((owner != 2 && owner != 48 && owner != 50) || service > 255 || command > 255 ||
+        (arginfo & 15) > 10) return {-EINVAL, 0, 0, 0};
     if (__atomic_load_n(&gPoisoned, __ATOMIC_ACQUIRE)) return {-EIO, 0, 0, 0};
     if (const int error = ready()) return {error, 0, 0, 0};
-    const Frame original = {qcom_scm_fn(service, command), arginfo, a, b, c, d, 0, 0};
+    const Frame original = {(1u << 30) | (owner << 24) | (service << 8) | command,
+                            arginfo, a, b, c, d, 0, 0};
     for (unsigned busy = 0; busy < 20; ++busy) {
         lck_mtx_lock(&gCallLock);
         const auto result = __atomic_load_n(&gPoisoned, __ATOMIC_ACQUIRE) ?
