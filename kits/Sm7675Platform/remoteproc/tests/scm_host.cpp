@@ -131,6 +131,13 @@ int main() {
     add(video);
     CHECK(!sm7675_scm_call(0x0c, 8, 4, video.a, video.b, video.c, video.d).x0);
     reset();
+    // QSEE owners retain the same serialization and exact extended pointer.
+    Frame qsee = {(1u<<30)|(48u<<24)|1u,0x885,9,0x80000000,0x1040,0x80003000,0,0};
+    add(qsee);
+    CHECK(!sm7675_scm_call_owned(48,0,1,0x885,qsee.a,qsee.b,qsee.c,qsee.d).x0);
+    CHECK(sm7675_scm_call_owned(63,0,1,0x885,0,0,0).x0==-EINVAL);
+    CHECK(sm7675_scm_call_owned(50,256,1,0,0,0,0).x0==-EINVAL);
+    reset();
     // Concurrent ADSP/WPSS callers share one non-atomic serialization lock.
     for (unsigned n = 0; n < 100; ++n) add(pas());
     std::thread a([] {for (unsigned n = 0; n < 50; ++n) assert(!call().x0);});
