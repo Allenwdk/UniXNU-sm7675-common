@@ -80,6 +80,27 @@ int qcom_qrtr_add_client(QcomQrtr *q, uint32_t port, QcomQrtrReceive receive, vo
     return qcom_qrtr_add_service(q, 0, 0, port, receive, context);
 }
 
+int qcom_qrtr_rebind_client(QcomQrtr *q, uint32_t old_port, uint32_t new_port)
+{
+    if (!new_port || new_port == QCOM_QRTR_PORT_CTRL || new_port == UINT32_MAX) return -1;
+    unsigned client = q->local_count;
+    for (unsigned i = 0; i < q->local_count; ++i) {
+        if (q->local[i].port == new_port) return -1;
+        if (q->local[i].port == old_port && !q->local[i].service) client = i;
+    }
+    if (client == q->local_count) return -1;
+    if (q->hello_received) {
+        uint8_t packet[CTRL_BYTES] = {0};
+        put32(packet, QCOM_QRTR_DEL_CLIENT);
+        put32(packet + 4, q->local_node);
+        put32(packet + 8, old_port);
+        if (emit(q, QCOM_QRTR_DEL_CLIENT, old_port, QCOM_QRTR_NODE_BROADCAST, QCOM_QRTR_PORT_CTRL, packet,
+                 sizeof packet)) return -1;
+    }
+    q->local[client].port = new_port;
+    return 0;
+}
+
 void qcom_qrtr_start(QcomQrtr *q)
 {
     if (!control(q, QCOM_QRTR_HELLO, 0)) q->hello_sent = 1;

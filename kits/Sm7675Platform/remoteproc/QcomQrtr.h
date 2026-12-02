@@ -48,6 +48,8 @@ void qcom_qrtr_init(QcomQrtr *q, uint32_t local_node, QcomQrtrSend send, void *s
 int qcom_qrtr_add_service(QcomQrtr *q, uint32_t service, uint32_t instance, uint32_t port, QcomQrtrReceive receive, void *context);
 /* Bind a local request/reply port without announcing a service to the peer. */
 int qcom_qrtr_add_client(QcomQrtr *q, uint32_t port, QcomQrtrReceive receive, void *context);
+/* Retire a client port and replace its binding. A failed DEL_CLIENT enqueue leaves the binding intact. */
+int qcom_qrtr_rebind_client(QcomQrtr *q, uint32_t old_port, uint32_t new_port);
 /* The link is up: says hello. */
 void qcom_qrtr_start(QcomQrtr *q);
 /* One received packet. Returns 0, or -1 when it was not a valid packet. */
